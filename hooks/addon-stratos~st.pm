@@ -224,7 +224,7 @@ sub _get_stratos_info {
 
 	# Get Stratos specific configuration
 	# Command line version takes precedence over environment config
-	my $stratos_version = $self->{options}->{version} // $env->lookup( 'stratos.version', '5.5.3' );
+	my $stratos_version = $self->{options}->{version} // $env->lookup( 'stratos.version', '5.7.0' );
 	my $stratos_admin   = $env->lookup( 'stratos.admin_user', 'admin' );
 
 	# Get database connection information
