@@ -1,0 +1,14 @@
+---
+# When the env asks for a self-signed HAProxy certificate, the kit signs it
+# with haproxy_ca, which no cflinuxfs trust store knows. Apps on the Diego
+# cells that call the system domain with TLS verification on, such as the
+# Stratos console's calls to UAA, need that CA in the cell trust stores.
+#
+# Relies on overlay/routing/haproxy-tls.yml defining haproxy_ca, and on
+# overlay/routing/haproxy-provided-cert.yml not deleting it.
+meta:
+  ocfp:
+    certs:
+      trusted:
+        - (( append ))
+        - ((haproxy_ca.certificate))

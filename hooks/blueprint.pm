@@ -11,7 +11,7 @@ use Genesis qw/
 	info warning error bail new_enough debug trace
 	in_array uniq compare_arrays
 	run curl sentence_join struct_lookup
-	mkdir_or_fail mkfile_or_fail load_yaml save_to_yaml_file slurp
+	mkdir_or_fail mkfile_or_fail load_yaml load_yaml_file save_to_yaml_file slurp
 /;
 use Genesis::State qw/envset/;
 use Archive::Tar;
@@ -544,6 +544,19 @@ sub process_ocfp_features {
 		$self->add_files("ocfp/trust-blacksmith-ca.yml");
 		$trusted_certs_usage++
 	}
+	# The OCFP path always applies haproxy-tls, and only 'self-signed' keeps
+	# haproxy-provided-cert from deleting haproxy_ca, so this is the case in
+	# which the kit signs the HAProxy certificate itself.
+	if ($self->want_feature('haproxy') && $self->want_feature('self-signed')) {
+		$self->add_files("ocfp/trust-haproxy-ca.yml");
+		$trusted_certs_usage++
+	}
+	# The trusted-certs ops files concatenate the trusted list into one
+	# entry, so they load only while the list holds a certificate. An empty
+	# list would give each trust store an empty entry.
+	my ($env_replaces_trusted, $env_trusted) = $self->_env_trusted_certs;
+	$trusted_certs_usage = 0 if $env_replaces_trusted;
+	$trusted_certs_usage += $env_trusted;
 	if ($trusted_certs_usage) {
 		$self->add_files(
 			"ocfp/trusted-certs.yml",
@@ -1405,6 +1418,29 @@ sub get_instance_count_for {
 	);
 	my $instance_count_overrides = $self->_instance_count_overrides();
 	return $instance_count_overrides->{$instance_group}//$default_instance_counts{$instance_group}//0;
+}
+
+# _env_trusted_certs - How the env changes meta.ocfp.certs.trusted
+#
+# Returns whether an env file replaces the kit's trusted list with
+# (( replace )), and how many entries the env files add to it. Genesis
+# merges the env files on their own before this hook runs, and that merge
+# consumes (( replace )), so the raw env files are read to find it.
+sub _env_trusted_certs {
+	my ($self) = @_;
+	my $path = 'meta.ocfp.certs.trusted';
+
+	my $replaces = 0;
+	for my $file ($self->env->actual_environment_files) {
+		my $data = eval { load_yaml_file($file) };
+		next unless ref($data) eq 'HASH';
+		my $list = struct_lookup($data, $path);
+		next unless ref($list) eq 'ARRAY' && @$list;
+		$replaces = 1 if ($list->[0] // '') =~ /^\(\(\s*replace\s*\)\)$/;
+	}
+
+	my $entries = $self->env->lookup($path, []);
+	return ($replaces, ref($entries) eq 'ARRAY' ? scalar(@$entries) : 0);
 }
 
 # validate_classic_features - Validate and process classic features

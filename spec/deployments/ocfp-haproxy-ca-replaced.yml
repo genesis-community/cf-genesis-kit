@@ -1,0 +1,24 @@
+---
+kit:
+  name:    dev
+  version: 2.0.0
+  iaas:    pve
+  features:
+    - ocfp
+    - haproxy
+    - self-signed
+
+genesis:
+  env: ocfp-haproxy-ca-replaced
+
+# The env empties the trusted list, so no cell trusts the HAProxy CA and
+# no trusted-certs ops file appends an empty entry.
+meta:
+  ocfp:
+    certs:
+      trusted:
+        - (( replace ))
+
+params:
+  base_domain: cf.testing.examle
+  haproxy_ips: test-ha-proxy-ips

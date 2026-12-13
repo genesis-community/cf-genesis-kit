@@ -332,6 +332,20 @@ var _ = Describe("Interal Kit", func() {
 		CredhubVars:   "haproxy-tls",
 		Exodus:        "ocfp-trusted-certs",
 	})
+	Test(Environment{
+		Name:          "ocfp-haproxy-ca",
+		CloudConfig:   "aws",
+		RuntimeConfig: "dns",
+		CPI:           "aws",
+		Exodus:        "ocfp-haproxy-ca",
+	})
+	Test(Environment{
+		Name:          "ocfp-haproxy-ca-replaced",
+		CloudConfig:   "aws",
+		RuntimeConfig: "dns",
+		CPI:           "aws",
+		Exodus:        "ocfp-haproxy-ca-replaced",
+	})
 	// VOLUME SERVICES
 	Test(Environment{
 		Name:          "ocfp-nfs-volume-services",

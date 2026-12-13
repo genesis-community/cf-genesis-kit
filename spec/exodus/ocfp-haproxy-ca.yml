@@ -1,0 +1,7 @@
+---
+# A self-signed HAProxy CA on the OCFP path, with no org CA and no
+# Blacksmith CA.
+secret/config/ocfp-haproxy-ca/ocf/fqdns:
+  base: cf.testing.example
+  system: system.cf.testing.example
+  apps: apps.cf.testing.example

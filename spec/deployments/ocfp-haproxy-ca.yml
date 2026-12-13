@@ -1,0 +1,16 @@
+---
+kit:
+  name:    dev
+  version: 2.0.0
+  iaas:    pve
+  features:
+    - ocfp
+    - haproxy
+    - self-signed
+
+genesis:
+  env: ocfp-haproxy-ca
+
+params:
+  base_domain: cf.testing.examle
+  haproxy_ips: test-ha-proxy-ips
