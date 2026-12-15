@@ -1,0 +1,16 @@
+---
+kit:
+  name:    dev
+  version: 2.0.0
+  iaas:    pve
+  features:
+    - ocfp
+    - use-jammy
+    - source-releases
+
+genesis:
+  env: use-jammy-pve
+
+params:
+  base_domain: cf.testing.examle
+  haproxy_ips: test-ha-proxy-ips

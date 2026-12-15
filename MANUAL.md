@@ -92,7 +92,7 @@ Using features is a way to configure the kit to suit the requirements of your sp
 - `uaa-admin-client` - Enables a UAA admin client for scripting/automation.
 - `cflinuxfs3` - Restore support for cflinuxfs3 to Diego cells and isolation segments (by default, only cflinuxfs5 and cflinuxfs4 are installed).
 - `cflinuxfs4-default` - Keep cflinuxfs4 as the default stack in place of cflinuxfs5. See [Runtime Stack Options](#runtime-stack-options).
-- `use-jammy` - Deploy on the ubuntu-jammy stemcell instead of ubuntu-noble, and point silk-cni at the Jammy DNS address. We cannot combine it with `resolute`, and we cannot combine it with `vendored-compiled-releases`, because the vendored compiled releases are built for noble. Add `source-releases` so that the director compiles the releases from source.
+- `use-jammy` - Deploy on the ubuntu-jammy stemcell instead of ubuntu-noble, and point silk-cni at the Jammy DNS address. We cannot combine it with `resolute`, with `compiled-releases`, or with `vendored-compiled-releases`, because the compiled releases are built for noble. Add `source-releases` so that the director compiles the releases from source. PVE is noble only, so the kit also refuses `use-jammy` on PVE.
 - `resolute` - **Experimental.** Deploy on the ubuntu-resolute stemcell instead of ubuntu-noble. See [Ubuntu Resolute Stemcells](#ubuntu-resolute-stemcells).
 
 ### Database Options
@@ -798,6 +798,8 @@ vm_extensions:
 - `login` - Log into the Cloud Foundry instance as the admin.
 
 - `smoketest` - Runs smoke tests to verify CF operation.
+
+- `stratos` - Deploys and manages the Stratos console. It takes the commands `info`, `deploy`, `upgrade`, and `open`. The `upgrade` command pushes a new Stratos build to the existing app and leaves its environment, service bindings, and routes alone, and it refuses to run when the app does not exist yet. It accepts `--file <path>` for a local Stratos zip, `--version <ver>` to pick a release, `--skip-cf-check`, and `--rolling`, which uses a rolling deployment strategy so that the console stays up during the upgrade.
 
 ## Runtime Configs
 

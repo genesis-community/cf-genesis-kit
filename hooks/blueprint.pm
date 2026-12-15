@@ -306,6 +306,16 @@ sub process_classic_features {
 
 	# Use Jammy stemcell instead of Noble (also fixes silk-cni DNS address)
 	if ($self->want_feature('use-jammy')) {
+		# The classic compiled releases are built for noble, and use-jammy
+		# moves the stemcell to jammy, so the two can never match.
+		bail(
+			"Cannot use both the #c{use-jammy} and #c{compiled-releases} " .
+			"features: the compiled releases are built for ubuntu-noble, " .
+			"and #c{use-jammy} deploys the ubuntu-jammy stemcell.  Compiled blobs " .
+			"only run on the stemcell lineage they were built against.  Remove " .
+			"#c{compiled-releases}, or use #c{source-releases} so that the " .
+			"director compiles the releases from source."
+		) if $self->want_feature('compiled-releases');
 		$self->add_files('cf-deployment/operations/use-jammy-stemcell.yml');
 	}
 
@@ -626,6 +636,13 @@ sub process_ocfp_features {
 
 	# Use Jammy stemcell instead of Noble (also fixes silk-cni DNS address)
 	if ($self->want_feature('use-jammy')) {
+		# PVE is tested against noble only, and the jammy ops file would
+		# override the noble stemcell that the PVE block forces above.
+		bail(
+			"The #c{use-jammy} feature is not supported on PVE: the PVE " .
+			"stemcell is ubuntu-noble only, and jammy is unsupported there.  " .
+			"Remove #c{use-jammy} from the environment's features."
+		) if $iaas eq 'pve';
 		$self->add_files('cf-deployment/operations/use-jammy-stemcell.yml');
 	}
 

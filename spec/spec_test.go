@@ -301,6 +301,29 @@ var _ = Describe("Interal Kit", func() {
 		},
 	})
 	Test(Environment{
+		Name:          "use-jammy-pve",
+		CloudConfig:   "aws",
+		RuntimeConfig: "dns",
+		CPI:           "aws",
+		Exodus:        "ocfp-pve",
+		OutputMatchers: OutputMatchers{
+			GenesisAddSecrets: ContainSubstring("feature is not supported on PVE"),
+			GenesisCheck:      ContainSubstring("feature is not supported on PVE"),
+			GenesisManifest:   ContainSubstring("feature is not supported on PVE"),
+		},
+	})
+	Test(Environment{
+		Name:          "use-jammy-compiled-releases",
+		CloudConfig:   "aws",
+		RuntimeConfig: "dns",
+		CPI:           "aws",
+		OutputMatchers: OutputMatchers{
+			GenesisAddSecrets: ContainSubstring("compiled releases are built for ubuntu-noble, and"),
+			GenesisCheck:      ContainSubstring("compiled releases are built for ubuntu-noble, and"),
+			GenesisManifest:   ContainSubstring("compiled releases are built for ubuntu-noble, and"),
+		},
+	})
+	Test(Environment{
 		Name:          "compiled-windows-releases",
 		CloudConfig:   "aws", //"azure",
 		RuntimeConfig: "dns",

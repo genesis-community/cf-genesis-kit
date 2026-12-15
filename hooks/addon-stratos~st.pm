@@ -9,6 +9,7 @@ BEGIN { push @INC, $ENV{GENESIS_LIB} ? $ENV{GENESIS_LIB} : $ENV{HOME} . '/.genes
 use Genesis       qw/bail info warning run/;
 use Genesis::Term qw/terminal_width/;
 use Genesis::UI   qw/prompt_for_boolean/;
+use Cwd            qw/abs_path/;
 use File::Basename qw/basename/;
 use JSON::PP      qw//;
 use Socket        qw/inet_ntoa/;
@@ -79,6 +80,12 @@ sub perform {
 	$options{memory}    //= '1512M';
 	$options{disk}      //= '1024M';
 	$options{timeout}   //= 180;
+
+	# Resolve a relative --file path now, because deploy and upgrade change
+	# into a temporary directory before they unpack it.
+	if ( defined $options{file} && -e $options{file} ) {
+		$options{file} = abs_path( $options{file} ) // $options{file};
+	}
 
 	# Get command (default to 'info')
 	my $command = $self->{args}->[0] || 'info';
