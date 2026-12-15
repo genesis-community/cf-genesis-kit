@@ -178,7 +178,7 @@ sub process_classic_features {
 		tls self-signed
 		isolation-segments
 		nfs-ldap nfs-ldap-tls
-		vip
+		vip use-jammy
 	};
 
 	my ($remaining_features) = compare_arrays(
@@ -302,6 +302,11 @@ sub process_classic_features {
 			) unless @vip_ops;
 			$self->add_files(@vip_ops);
 		}
+	}
+
+	# Use Jammy stemcell instead of Noble (also fixes silk-cni DNS address)
+	if ($self->want_feature('use-jammy')) {
+		$self->add_files('cf-deployment/operations/use-jammy-stemcell.yml');
 	}
 
 	# Ubuntu resolute stemcells - last, so it wins over the stemcell default.
@@ -473,7 +478,7 @@ sub process_ocfp_features {
 	# Process the remaining requested features in order
 	my @handled_features = (
 		'ocfp', 'self-signed', 'small-footprint',
-		'source-releases', 'vendored-compiled-releases', 'isolation-segments',
+		'source-releases', 'vendored-compiled-releases', 'use-jammy', 'isolation-segments',
 		'resolute', 'cf-deployment/operations/scale-to-one-az',
 		# The cloud-config hook reads 'partitioned-network' to lay out the
 		# ocf-core/ocf-edge networks; it adds no merge file here, so name it
@@ -619,6 +624,11 @@ sub process_ocfp_features {
 		$self->add_files('overlay/override-releases/compiled.yml');
 	}
 
+	# Use Jammy stemcell instead of Noble (also fixes silk-cni DNS address)
+	if ($self->want_feature('use-jammy')) {
+		$self->add_files('cf-deployment/operations/use-jammy-stemcell.yml');
+	}
+
 	# Ubuntu resolute stemcells - after the PVE stemcell block above, which
 	# forces noble, so that the opt-in wins.
 	$self->_enable_resolute();
@@ -663,6 +673,12 @@ sub _enable_resolute {
 		) if $self->env->lookup('params.stemcell_os', 'ubuntu-noble') eq 'ubuntu-resolute';
 		return;
 	}
+
+	bail(
+		"Cannot use both the #c{resolute} and #c{use-jammy} features.  Each one " .
+		"picks the stemcell os, and an environment deploys only one of " .
+		"ubuntu-resolute and ubuntu-jammy.  Remove one of the two features."
+	) if $self->want_feature('use-jammy');
 
 	for my $feature (qw(compiled-releases vendored-compiled-releases)) {
 		bail(
@@ -728,6 +744,17 @@ sub _refuse_unpatched_garden_runc {
 # against the wrong stemcell ABI, so catch it here instead.
 sub _validate_vendored_compiled_releases {
 	my ($self) = @_;
+
+	# The vendored file is compiled for noble, and use-jammy moves the
+	# stemcell to jammy, so the two can never match.
+	bail(
+		"Cannot use both the #c{use-jammy} and #c{vendored-compiled-releases} " .
+		"features: the vendored compiled releases are built for ubuntu-noble, " .
+		"and #c{use-jammy} deploys the ubuntu-jammy stemcell.  Compiled blobs " .
+		"only run on the stemcell lineage they were built against.  Add the " .
+		"#c{source-releases} feature so that the director compiles the releases " .
+		"from source, or remove #c{use-jammy}."
+	) if $self->want_feature('use-jammy');
 
 	my $ops_path = $self->kit->path("cf-deployment/operations/use-compiled-releases.yml");
 	return unless -f $ops_path;
@@ -1475,6 +1502,7 @@ sub validate_classic_features {
 		'cflinuxfs3', 'cflinuxfs4', 'cflinuxfs4-default',
 		'isolation-segments',
 		'ssh-proxy-on-routers',
+		'use-jammy',
 		'no-tcp-routers',
 		'blacksmith-integration',
 		'trust-blacksmith-ca',
@@ -1618,6 +1646,8 @@ sub validate_ocfp_features {
 		'vendored-compiled-releases',
 		# Opt-in: run on the ubuntu-resolute stemcell instead of ubuntu-noble.
 		'resolute',
+		# Opt-in: run on the ubuntu-jammy stemcell instead of ubuntu-noble.
+		'use-jammy',
 		'haproxy',
 		'no-haproxy', 'external-lb', # opt out of default-on haproxy
 		'self-signed',

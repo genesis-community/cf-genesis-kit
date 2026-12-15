@@ -275,6 +275,31 @@ var _ = Describe("Interal Kit", func() {
 			GenesisManifest:   ContainSubstring("Enable the feature and remove that parameter"),
 		},
 	})
+	// use-jammy moves the stemcell to ubuntu-jammy, so it cannot be combined
+	// with resolute, and the noble-compiled vendored releases cannot match it.
+	Test(Environment{
+		Name:          "use-jammy-resolute",
+		CloudConfig:   "aws",
+		RuntimeConfig: "dns",
+		CPI:           "aws",
+		OutputMatchers: OutputMatchers{
+			GenesisAddSecrets: ContainSubstring("Remove one of the two features"),
+			GenesisCheck:      ContainSubstring("Remove one of the two features"),
+			GenesisManifest:   ContainSubstring("Remove one of the two features"),
+		},
+	})
+	Test(Environment{
+		Name:          "use-jammy-vendored-compiled-releases",
+		CloudConfig:   "aws",
+		RuntimeConfig: "dns",
+		CPI:           "aws",
+		Exodus:        "ocfp-pve",
+		OutputMatchers: OutputMatchers{
+			GenesisAddSecrets: ContainSubstring("vendored compiled releases are built for ubuntu-noble"),
+			GenesisCheck:      ContainSubstring("vendored compiled releases are built for ubuntu-noble"),
+			GenesisManifest:   ContainSubstring("vendored compiled releases are built for ubuntu-noble"),
+		},
+	})
 	Test(Environment{
 		Name:          "compiled-windows-releases",
 		CloudConfig:   "aws", //"azure",

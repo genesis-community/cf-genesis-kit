@@ -92,6 +92,7 @@ Using features is a way to configure the kit to suit the requirements of your sp
 - `uaa-admin-client` - Enables a UAA admin client for scripting/automation.
 - `cflinuxfs3` - Restore support for cflinuxfs3 to Diego cells and isolation segments (by default, only cflinuxfs5 and cflinuxfs4 are installed).
 - `cflinuxfs4-default` - Keep cflinuxfs4 as the default stack in place of cflinuxfs5. See [Runtime Stack Options](#runtime-stack-options).
+- `use-jammy` - Deploy on the ubuntu-jammy stemcell instead of ubuntu-noble, and point silk-cni at the Jammy DNS address. We cannot combine it with `resolute`, and we cannot combine it with `vendored-compiled-releases`, because the vendored compiled releases are built for noble. Add `source-releases` so that the director compiles the releases from source.
 - `resolute` - **Experimental.** Deploy on the ubuntu-resolute stemcell instead of ubuntu-noble. See [Ubuntu Resolute Stemcells](#ubuntu-resolute-stemcells).
 
 ### Database Options
