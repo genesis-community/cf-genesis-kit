@@ -1,0 +1,13 @@
+---
+kit:
+  name:    dev
+  version: 2.0.0
+  features:
+    - juicefs-volume-services
+    - no-haproxy
+
+genesis:
+  env: juicefs-volume-services
+
+params:
+  base_domain: cf.testing.example

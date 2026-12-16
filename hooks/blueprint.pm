@@ -230,6 +230,9 @@ sub process_classic_features {
 		} elsif ($feature eq "bosh-disk-volume-services") {
 			$self->enable_bosh_disk_volume_services();
 
+		} elsif ($feature eq "juicefs-volume-services") {
+			$self->add_files("overlay/addons/juicefs-volume-services.yml");
+
 		} elsif ( $feature eq "smb-volume-services" ) {
 			$self->add_files("cf-deployment/operations/enable-smb-volume-service.yml");
 			$self->add_files("overlay/addons/smb-volume-service.yml") unless $is_bare;
@@ -533,6 +536,11 @@ sub process_ocfp_features {
 			# types from generated metadata rather than from the cf-deployment
 			# defaults of 'default', [z1], and 'minimal'.
 			$self->add_files('ocfp/bosh-disk.yml');
+
+		} elsif ($feature eq 'juicefs-volume-services') {
+			# The driver joins the cells, which keep their OCFP placement, so
+			# the base overlay is all an OCFP foundation needs.
+			$self->add_files('overlay/addons/juicefs-volume-services.yml');
 
 		} elsif ($feature eq 'smb-volume-services') {
 			$self->add_files(
@@ -937,6 +945,9 @@ sub _dynamic_isolation_segments {
 
 	push @iso_seg_merges, "overlay/dynamic-templates/isolation-segment-smb.yml"
 		if ($self->want_feature("smb-volume-services"));
+
+	push @iso_seg_merges, "overlay/dynamic-templates/isolation-segment-juicefs.yml"
+		if ($self->want_feature("juicefs-volume-services"));
 
 	push @iso_seg_merges, "ocfp/meta.yml"
 		if ($self->want_feature("ocfp"));
@@ -1534,6 +1545,7 @@ sub validate_classic_features {
 
 		'nfs-volume-services', 'nfs-ldap', 'nfs-ldap-tls',
 		'bosh-disk-volume-services',
+		'juicefs-volume-services',
 		'smb-volume-services',
 
 		# Migration from v1
@@ -1677,6 +1689,7 @@ sub validate_ocfp_features {
 
 		'nfs-volume-services', 'nfs-ldap', 'nfs-ldap-tls',
 		'bosh-disk-volume-services',
+		'juicefs-volume-services',
 		'smb-volume-services',
 
 		# Blobstores:
