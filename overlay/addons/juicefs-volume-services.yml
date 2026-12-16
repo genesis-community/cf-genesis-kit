@@ -1,0 +1,84 @@
+---
+# juicefs-volume-services puts the JuiceFS volume driver on every Diego cell
+# and isolation segment, and turns on volume services in Cloud Controller, so
+# apps can bind the volumes that a JuiceFS environment's broker hands out.
+#
+# The JuiceFS environment runs the juicefs kit's cf-volume-service feature.
+# Its volume job shares a juicefs_mount link across deployments, and the
+# driver consumes it, so the cells mount that volume with its metadata,
+# storage, and encryption settings.  The link's deployment name, its link
+# name, the uid:gid that the broker gives every instance directory, and the
+# release version all come from that environment's exodus data, so neither
+# kit has to name the other in its environment file.  Both deployments must
+# be on the same BOSH director, which also holds the juicefs-ocfp release
+# that the JuiceFS deploy uploaded.
+#
+# Params:
+#   juicefs_deployment_env   the JuiceFS environment (default: this environment)
+#   juicefs_deployment_type  the JuiceFS deployment type (default: juicefs)
+#   juicefs_release_version  the juicefs-ocfp version (default: the version
+#                            in the JuiceFS environment's exodus data)
+#   juicefs_driver_port      the driver's port on the cells (default: 7593,
+#                            because nfsv3driver holds 7589 and 7590, and
+#                            bosh-disk-driver holds 7591)
+#
+# Deploy order:
+#   1. This CF environment, without this feature, so that its exodus data
+#      exists for the JuiceFS environment to read.
+#   2. The JuiceFS environment with cf-volume-service.  It shares the link
+#      and registers its broker, which Cloud Controller accepts with a
+#      warning while volume services are off.
+#   3. This CF environment with this feature.  Adding the driver restarts
+#      every cell, which restarts the app containers on it.
+#   4. `genesis <juicefs-env> do acceptance` checks a bound volume end to end.
+meta:
+  juicefs:
+    env:    (( grab params.juicefs_deployment_env  || genesis.env ))
+    type:   (( grab params.juicefs_deployment_type || "juicefs" ))
+    exodus: (( concat $GENESIS_EXODUS_MOUNT meta.juicefs.env "/" meta.juicefs.type ))
+    deployment:     (( vault meta.juicefs.exodus ":cf_volume_service_deployment" ))
+    link:           (( vault meta.juicefs.exodus ":cf_volume_service_link" ))
+    all_squash:     (( vault meta.juicefs.exodus ":cf_volume_service_all_squash" ))
+    exodus_version: (( vault meta.juicefs.exodus ":cf_volume_service_release_version" ))
+    version:     (( grab params.juicefs_release_version || meta.juicefs.exodus_version ))
+    driver_port: (( grab params.juicefs_driver_port || 7593 ))
+---
+# The release has no URL, because the JuiceFS deploy uploaded it to this
+# director.
+- type: replace
+  path: /releases/name=juicefs-ocfp?
+  value:
+    name: juicefs-ocfp
+    version: (( grab meta.juicefs.version ))
+
+# Cloud Controller publishes an offering whose requires array holds
+# volume_mount only when volume services are on.  The ? makes setting them
+# again a no-op when another volume services feature has set them.
+- type: replace
+  path: /instance_groups/name=api/jobs/name=cloud_controller_ng/properties/cc/volume_services_enabled?
+  value: true
+- type: replace
+  path: /instance_groups/name=cc-worker/jobs/name=cloud_controller_worker/properties/cc/volume_services_enabled?
+  value: true
+- type: replace
+  path: /instance_groups/name=scheduler/jobs/name=cloud_controller_clock/properties/cc/volume_services_enabled?
+  value: true
+
+# The driver mounts each bound instance directory with the volume's own
+# settings from the link, and squashes every app user to the uid:gid that
+# owns the directory.  It keeps the background jobs off, because the JuiceFS
+# node's volume job runs them.  Isolation segments inject this job.
+- type: replace
+  path: /instance_groups/name=diego-cell/jobs/name=juicefs-volume-driver?
+  value:
+    name: juicefs-volume-driver
+    release: juicefs-ocfp
+    consumes:
+      juicefs_volume:
+        from:       (( grab meta.juicefs.link ))
+        deployment: (( grab meta.juicefs.deployment ))
+    properties:
+      juicefs:
+        driver:
+          listen_port: (( grab meta.juicefs.driver_port ))
+          all_squash:  (( grab meta.juicefs.all_squash ))

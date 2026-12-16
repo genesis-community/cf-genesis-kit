@@ -27,6 +27,7 @@ sub perform {
 	$ok = 0 unless $self->check_cloud_config();
 	$ok = 0 unless $self->check_runtime_config();
 	$ok = 0 unless $self->check_environment();
+	$ok = 0 unless $self->check_juicefs_volume_services();
 
 	return $self->done($ok);
 }
@@ -127,6 +128,48 @@ sub check_environment {
 	}
 
 	return $self->check_result('environment');
+}
+
+# check_juicefs_volume_services - The JuiceFS link the cells consume
+# The overlay reads the shared link's deployment and name, the driver's
+# uid:gid, and the release version from the exodus data of the JuiceFS
+# environment that params.juicefs_deployment_env and
+# params.juicefs_deployment_type name.  That environment publishes them only
+# once it has deployed with its cf-volume-service feature.
+sub check_juicefs_volume_services {
+	my ($self) = @_;
+	return 1 unless $self->want_feature('juicefs-volume-services');
+
+	$self->start_check('juicefs volume services');
+
+	my $jfs_env  = scalar($self->env->lookup('params.juicefs_deployment_env', $self->env->name));
+	my $jfs_type = scalar($self->env->lookup('params.juicefs_deployment_type', 'juicefs'));
+	my $slug     = "$jfs_env/$jfs_type";
+
+	my @errors;
+	my $exodus = eval { scalar($self->env->exodus_lookup('.', undef, $slug)) };
+	if ($@) {
+		push @errors, "could not read JuiceFS exodus data under $slug: $@";
+	} elsif (ref($exodus) ne 'HASH') {
+		push @errors, "no JuiceFS exodus data under $slug, so deploy that JuiceFS ".
+			"environment with its cf-volume-service feature first";
+	} else {
+		my @missing = grep {
+			!defined($exodus->{$_}) || ref($exodus->{$_}) || $exodus->{$_} eq ''
+		} map {"cf_volume_service_$_"} qw/deployment link all_squash release_version/;
+		push @errors, sprintf(
+			"the JuiceFS exodus data under %s is missing %s, so redeploy that ".
+			"environment with its cf-volume-service feature",
+			$slug, join(', ', @missing)
+		) if @missing;
+	}
+
+	my $port = scalar($self->env->lookup('params.juicefs_driver_port', undef));
+	push @errors, "params.juicefs_driver_port must be a number from 1024 to 65535"
+		if defined($port) && (ref($port) || $port !~ /^[0-9]+$/ || $port < 1024 || $port > 65535);
+
+	return $self->check_result('juicefs volume services', 'failed', join('; ', @errors)) if @errors;
+	return $self->check_result('juicefs volume services', 'passed');
 }
 
 1;

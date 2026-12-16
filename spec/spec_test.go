@@ -435,6 +435,47 @@ var _ = Describe("Interal Kit", func() {
 		CredhubVars:   "haproxy-tls",
 		Exodus:        "ocfp-nfs-tls-isolation-segments",
 	})
+	// The juicefs-volume-services feature puts the JuiceFS volume driver on
+	// the Diego cells and on every isolation segment, and reads the JuiceFS
+	// environment's shared link from its exodus data.  Until that
+	// environment has deployed, the check says so.
+	Test(Environment{
+		Name:          "juicefs-volume-services",
+		CloudConfig:   "aws",
+		RuntimeConfig: "dns",
+		CPI:           "aws",
+		Exodus:        "juicefs-volume-services",
+	})
+	Test(Environment{
+		Name:          "juicefs-volume-services-isolation-segments",
+		CloudConfig:   "aws",
+		RuntimeConfig: "dns",
+		CPI:           "aws",
+		Exodus:        "juicefs-volume-services-isolation-segments",
+	})
+	Test(Environment{
+		Name:          "ocfp-juicefs-volume-services",
+		CloudConfig:   "aws",
+		RuntimeConfig: "dns",
+		CPI:           "aws",
+		CredhubVars:   "haproxy-tls",
+		Exodus:        "ocfp-juicefs-volume-services",
+	})
+	Test(Environment{
+		Name:          "juicefs-volume-services-no-juicefs",
+		CloudConfig:   "aws",
+		RuntimeConfig: "dns",
+		CPI:           "aws",
+		OutputMatchers: OutputMatchers{
+			GenesisAddSecrets: ContainSubstring("juicefs-volume-services-no-juicefs/juicefs"),
+			GenesisCheck: And(
+				ContainSubstring("no JuiceFS exodus data under"),
+				ContainSubstring("juicefs-volume-services-no-juicefs/juicefs"),
+				ContainSubstring("cf-volume-service feature first"),
+			),
+			GenesisManifest: ContainSubstring("juicefs-volume-services-no-juicefs/juicefs"),
+		},
+	})
 	// Test(Environment{
 	// 	Focus:       true,
 	// 	Name:        "nfs-volume-services",

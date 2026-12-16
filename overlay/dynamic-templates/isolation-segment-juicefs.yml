@@ -1,0 +1,7 @@
+# Every isolation segment mounts the same JuiceFS volumes as the Diego cells,
+# so it takes the driver job, link and all, from the diego-cell group.
+instance_groups:
+- name: (( grab meta.name ))
+  jobs:
+  - name: juicefs-volume-driver
+    .: (( defer inject instance_groups.diego-cell.jobs.juicefs-volume-driver ))

@@ -1,0 +1,23 @@
+---
+kit:
+  name:    dev
+  version: 2.0.0
+  features:
+    - isolation-segments
+    - juicefs-volume-services
+    - no-haproxy
+
+genesis:
+  env: juicefs-volume-services-isolation-segments
+
+params:
+  base_domain: cf.testing.example
+  juicefs_deployment_env:  lab-apps
+  juicefs_deployment_type: juicefs
+  juicefs_driver_port:     7600
+  juicefs_release_version: 0.3.0
+  isolation_segments:
+  - name: juicefs-group
+    azs:
+    - z1
+    instances: 2
