@@ -1,7 +1,8 @@
 ---
-# juicefs-volume-services puts the JuiceFS volume driver on every Diego cell
-# and isolation segment, and turns on volume services in Cloud Controller, so
-# apps can bind the volumes that a JuiceFS environment's broker hands out.
+# juicefs-volume-services puts the JuiceFS volume driver on every Diego cell,
+# isolation segment, and extra cell group, and turns on volume services in
+# Cloud Controller, so apps can bind the volumes that a JuiceFS environment's
+# broker hands out.
 #
 # The JuiceFS environment runs the juicefs kit's cf-volume-service feature.
 # Its volume job shares a juicefs_mount link across deployments, and the
@@ -21,6 +22,15 @@
 #   juicefs_driver_port      the driver's port on the cells (default: 7593,
 #                            because nfsv3driver holds 7589 and 7590, and
 #                            bosh-disk-driver holds 7591)
+#   juicefs_cell_instance_groups
+#                            a list of extra cell instance groups that take
+#                            the driver job as well (default: none).  The
+#                            diego-cell group and every isolation segment
+#                            always take it.  An environment that adds its
+#                            own cell group, such as diego-cell-b, names it
+#                            here, and lists the feature or ops file that
+#                            adds the group ahead of juicefs-volume-services,
+#                            so the group exists when the driver lands.
 #
 # Deploy order:
 #   1. This CF environment, without this feature, so that its exodus data

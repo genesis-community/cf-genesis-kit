@@ -453,6 +453,16 @@ var _ = Describe("Interal Kit", func() {
 		CPI:           "aws",
 		Exodus:        "juicefs-volume-services-isolation-segments",
 	})
+	// An extra cell group that the environment adds with its own ops file
+	// takes the driver when params.juicefs_cell_instance_groups names it.
+	Test(Environment{
+		Name:          "juicefs-volume-services-cell-groups",
+		CloudConfig:   "aws",
+		RuntimeConfig: "dns",
+		CPI:           "aws",
+		Exodus:        "juicefs-volume-services-cell-groups",
+		Ops:           []string{"diego-cell-b"},
+	})
 	Test(Environment{
 		Name:          "ocfp-juicefs-volume-services",
 		CloudConfig:   "aws",

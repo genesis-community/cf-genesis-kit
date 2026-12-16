@@ -1,0 +1,6 @@
+juicefs:
+  cf_volume_service_deployment:      juicefs-volume-services-juicefs
+  cf_volume_service_link:            juicefs_mount
+  cf_volume_service_all_squash:      "2000:2000"
+  cf_volume_service_release_version: "latest"
+  cf_volume_service_broker_name:     juicefs
