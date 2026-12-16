@@ -1,0 +1,12 @@
+---
+# An extra cell group named in params.juicefs_cell_instance_groups runs the
+# same driver job, link and all, as the diego-cell group, so an app placed on
+# it mounts its volume.  The group has to exist when this runs, so list the
+# feature or ops file that adds it ahead of juicefs-volume-services.
+- type: replace
+  path: /instance_groups/name={{group-name}}/jobs/name=juicefs-volume-driver?
+  value:
+    name: juicefs-volume-driver
+    release: juicefs-ocfp
+    consumes: (( grab instance_groups.diego-cell.jobs.juicefs-volume-driver.consumes ))
+    properties: (( grab instance_groups.diego-cell.jobs.juicefs-volume-driver.properties ))

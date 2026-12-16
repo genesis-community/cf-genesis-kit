@@ -1,0 +1,14 @@
+---
+# A second cell group, as a lab adds it with its own ops file.  The group
+# has to exist before the juicefs-volume-services feature runs.
+- type: replace
+  path: /instance_groups/name=diego-cell-b?
+  value:
+    name: diego-cell-b
+    instances: 1
+    azs: [z1]
+    vm_type: small-highmem
+    stemcell: default
+    networks:
+    - name: default
+    jobs: []

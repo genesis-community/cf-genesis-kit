@@ -168,6 +168,20 @@ sub check_juicefs_volume_services {
 	push @errors, "params.juicefs_driver_port must be a number from 1024 to 65535"
 		if defined($port) && (ref($port) || $port !~ /^[0-9]+$/ || $port < 1024 || $port > 65535);
 
+	my $cell_groups = scalar($self->env->lookup('params.juicefs_cell_instance_groups', undef));
+	if (defined($cell_groups)) {
+		if (ref($cell_groups) ne 'ARRAY') {
+			push @errors, "params.juicefs_cell_instance_groups must be a list of instance group names";
+		} else {
+			my @bad = grep { ref($_) || !defined($_) || $_ !~ /^[a-z0-9][a-z0-9_-]*$/ || $_ eq 'diego-cell' } @$cell_groups;
+			push @errors, sprintf(
+				"params.juicefs_cell_instance_groups must name instance groups other than diego-cell, ".
+				"in lowercase letters, digits, hyphens, and underscores, and cannot hold %s",
+				join(', ', map { defined($_) && !ref($_) ? "'$_'" : 'a non-name' } @bad)
+			) if @bad;
+		}
+	}
+
 	return $self->check_result('juicefs volume services', 'failed', join('; ', @errors)) if @errors;
 	return $self->check_result('juicefs volume services', 'passed');
 }

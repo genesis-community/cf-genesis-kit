@@ -232,6 +232,7 @@ sub process_classic_features {
 
 		} elsif ($feature eq "juicefs-volume-services") {
 			$self->add_files("overlay/addons/juicefs-volume-services.yml");
+			$self->add_files($self->_juicefs_cell_group_files());
 
 		} elsif ( $feature eq "smb-volume-services" ) {
 			$self->add_files("cf-deployment/operations/enable-smb-volume-service.yml");
@@ -541,6 +542,7 @@ sub process_ocfp_features {
 			# The driver joins the cells, which keep their OCFP placement, so
 			# the base overlay is all an OCFP foundation needs.
 			$self->add_files('overlay/addons/juicefs-volume-services.yml');
+			$self->add_files($self->_juicefs_cell_group_files());
 
 		} elsif ($feature eq 'smb-volume-services') {
 			$self->add_files(
@@ -880,6 +882,39 @@ sub handle_custom_cf_versions {
 		$file->extract($dest_path);
 	}
 	return 1;
+}
+
+# _juicefs_cell_group_files - The driver job for each extra cell group
+# params.juicefs_cell_instance_groups names the cell groups beyond diego-cell
+# that an environment adds itself, and each one takes the same driver job as
+# diego-cell, because an app placed on a cell without the driver cannot mount
+# its volume.  The result is one rendered ops file per group.
+sub _juicefs_cell_group_files {
+	my ($self) = @_;
+	my $groups = $self->{params}{juicefs_cell_instance_groups} // [];
+	$groups = [$groups] if defined($groups) && !ref($groups);
+
+	my $srcdir = 'overlay/dynamic-templates';
+	my $dstdir = 'overlay/dynamic';
+	my $tmpl   = slurp($self->kit->path("$srcdir/cell-group-juicefs.yml"));
+
+	my @files;
+	foreach my $group (@$groups) {
+		bail(
+			"params.juicefs_cell_instance_groups holds #C{%s}, which is not a valid ".
+			"instance group name other than diego-cell",
+			$group // ''
+		) if ref($group) || !defined($group) || $group !~ /^[a-z0-9][a-z0-9_-]*$/ || $group eq 'diego-cell';
+		my $dst = "$dstdir/cell-group-$group-juicefs.yml";
+		my $kit_dynamic_dir = $self->kit->path($dstdir);
+		mkdir_or_fail($kit_dynamic_dir) unless -d $kit_dynamic_dir;
+		mkfile_or_fail(
+			$self->kit->path($dst),
+			$tmpl =~ s/\{\{group-name\}\}/$group/gr
+		);
+		push @files, $dst;
+	}
+	return @files;
 }
 
 sub _dynamic_isolation_template_render {
