@@ -1,8 +1,8 @@
 ---
 # An extra cell group named in params.juicefs_cell_instance_groups runs the
 # same driver job, link and all, as the diego-cell group, so an app placed on
-# it mounts its volume.  The group has to exist when this runs, so list the
-# feature or ops file that adds it ahead of juicefs-volume-services.
+# it mounts its volume.  The blueprint adds this file after every other ops
+# file, so the group exists wherever the environment defines it.
 - type: replace
   path: /instance_groups/name={{group-name}}/jobs/name=juicefs-volume-driver?
   value:

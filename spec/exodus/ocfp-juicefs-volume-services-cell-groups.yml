@@ -1,0 +1,11 @@
+---
+secret/config/ocfp-juicefs-volume-services-cell-groups/ocf/fqdns:
+  base: cf.testing.example
+  system: system.cf.testing.example
+  apps: apps.cf.testing.example
+juicefs:
+  cf_volume_service_deployment:      ocfp-juicefs-volume-services-cell-groups-juicefs
+  cf_volume_service_link:            juicefs_mount
+  cf_volume_service_all_squash:      "2000:2000"
+  cf_volume_service_release_version: "latest"
+  cf_volume_service_broker_name:     juicefs

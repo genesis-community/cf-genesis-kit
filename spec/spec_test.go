@@ -463,6 +463,16 @@ var _ = Describe("Interal Kit", func() {
 		Exodus:        "juicefs-volume-services-cell-groups",
 		Ops:           []string{"diego-cell-b"},
 	})
+	// The group may come after the feature in the list, since the driver
+	// lands after every other ops file.
+	Test(Environment{
+		Name:          "juicefs-volume-services-cell-groups-late-ops",
+		CloudConfig:   "aws",
+		RuntimeConfig: "dns",
+		CPI:           "aws",
+		Exodus:        "juicefs-volume-services-cell-groups-late-ops",
+		Ops:           []string{"diego-cell-b"},
+	})
 	Test(Environment{
 		Name:          "ocfp-juicefs-volume-services",
 		CloudConfig:   "aws",
@@ -470,6 +480,17 @@ var _ = Describe("Interal Kit", func() {
 		CPI:           "aws",
 		CredhubVars:   "haproxy-tls",
 		Exodus:        "ocfp-juicefs-volume-services",
+	})
+	// The OCFP path adds the environment's own ops files last, so a cell
+	// group that one of them creates still has to take the driver.
+	Test(Environment{
+		Name:          "ocfp-juicefs-volume-services-cell-groups",
+		CloudConfig:   "aws",
+		RuntimeConfig: "dns",
+		CPI:           "aws",
+		CredhubVars:   "haproxy-tls",
+		Exodus:        "ocfp-juicefs-volume-services-cell-groups",
+		Ops:           []string{"diego-cell-b"},
 	})
 	Test(Environment{
 		Name:          "juicefs-volume-services-no-juicefs",
