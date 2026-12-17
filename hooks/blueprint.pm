@@ -232,7 +232,6 @@ sub process_classic_features {
 
 		} elsif ($feature eq "juicefs-volume-services") {
 			$self->add_files("overlay/addons/juicefs-volume-services.yml");
-			$self->add_files($self->_juicefs_cell_group_files());
 
 		} elsif ( $feature eq "smb-volume-services" ) {
 			$self->add_files("cf-deployment/operations/enable-smb-volume-service.yml");
@@ -334,6 +333,8 @@ sub process_classic_features {
 			'operations/migrate/postgres.yml'
 		);
 	}
+
+	$self->_add_juicefs_cell_group_files();
 
 	return $self->done();
 }
@@ -542,7 +543,6 @@ sub process_ocfp_features {
 			# The driver joins the cells, which keep their OCFP placement, so
 			# the base overlay is all an OCFP foundation needs.
 			$self->add_files('overlay/addons/juicefs-volume-services.yml');
-			$self->add_files($self->_juicefs_cell_group_files());
 
 		} elsif ($feature eq 'smb-volume-services') {
 			$self->add_files(
@@ -662,6 +662,8 @@ sub process_ocfp_features {
 
 	# Add custom ops files collected for OCFP
 	$self->add_files(@ops_files) if @ops_files;
+
+	$self->_add_juicefs_cell_group_files();
 
 	# Route non-CF service UIs (shield, grafana, doomsday, concourse, etc.)
 	# through the CF haproxy via host-based ACLs. Generated last so it lands
@@ -889,6 +891,15 @@ sub handle_custom_cf_versions {
 # that an environment adds itself, and each one takes the same driver job as
 # diego-cell, because an app placed on a cell without the driver cannot mount
 # its volume.  The result is one rendered ops file per group.
+# The per-group driver files copy the driver job out of a group that has to
+# exist already, and an environment ops file or an isolation segment can be
+# what creates it.  Both paths therefore add them after every other file.
+sub _add_juicefs_cell_group_files {
+	my ($self) = @_;
+	return unless $self->want_feature('juicefs-volume-services');
+	$self->add_files($self->_juicefs_cell_group_files());
+}
+
 sub _juicefs_cell_group_files {
 	my ($self) = @_;
 	my $groups = $self->{params}{juicefs_cell_instance_groups} // [];

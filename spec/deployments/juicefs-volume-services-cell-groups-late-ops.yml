@@ -1,0 +1,16 @@
+---
+kit:
+  name:    dev
+  version: 2.0.0
+  features:
+    - juicefs-volume-services
+    - diego-cell-b
+    - no-haproxy
+
+genesis:
+  env: juicefs-volume-services-cell-groups-late-ops
+
+params:
+  base_domain: cf.testing.example
+  juicefs_cell_instance_groups:
+  - diego-cell-b

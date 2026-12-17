@@ -1,0 +1,20 @@
+---
+kit:
+  name:    dev
+  version: 2.0.0
+  iaas:    pve
+  features:
+    - ocfp
+    - resolute
+    - diego-cell-b
+    - juicefs-volume-services
+
+genesis:
+  env: ocfp-juicefs-volume-services-cell-groups
+
+params:
+  base_domain: cf.testing.examle
+  stemcell_version: "0.184"
+  haproxy_ips: test-ha-proxy-ips
+  juicefs_cell_instance_groups:
+  - diego-cell-b

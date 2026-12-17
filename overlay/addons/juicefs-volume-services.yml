@@ -28,9 +28,9 @@
 #                            diego-cell group and every isolation segment
 #                            always take it.  An environment that adds its
 #                            own cell group, such as diego-cell-b, names it
-#                            here, and lists the feature or ops file that
-#                            adds the group ahead of juicefs-volume-services,
-#                            so the group exists when the driver lands.
+#                            here.  The driver lands after every other ops
+#                            file, so the order of the features does not
+#                            matter.
 #
 # Deploy order:
 #   1. This CF environment, without this feature, so that its exodus data
