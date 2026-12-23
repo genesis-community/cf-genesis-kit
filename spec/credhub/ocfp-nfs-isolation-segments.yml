@@ -1,3 +1,7 @@
+app_scheduler_tls:
+    ca: <!{credhub}:app_scheduler_tls.ca!>
+    certificate: <!{credhub}:app_scheduler_tls.certificate!>
+    private_key: <!{credhub}:app_scheduler_tls.private_key!>
 application_ca:
     ca: <!{credhub}:application_ca.ca!>
     certificate: <!{credhub}:application_ca.certificate!>
