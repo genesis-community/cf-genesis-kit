@@ -315,6 +315,8 @@ exodus:
     name: apps.internal
   app_scheduler_client: app_scheduler_client
   app_scheduler_secret: <!{credhub}:uaa_clients_app_scheduler_secret!>
+  app_scheduler_tls_cert: <!{credhub}:app_scheduler_tls.certificate!>
+  app_scheduler_tls_key: <!{credhub}:app_scheduler_tls.private_key!>
   apps_domain: apps.cf.testing.example
   base_domain: cf.testing.examle
   bbs_ca: <!{credhub}:service_cf_internal_ca.certificate!>

@@ -4,6 +4,8 @@ exodus:
   app_scheduler_secret: ((uaa_clients_app_scheduler_secret))
   nats_client_cert:     ((nats_client_cert.certificate))
   nats_client_key:      ((nats_client_cert.private_key))
+  app_scheduler_tls_cert: ((app_scheduler_tls.certificate))
+  app_scheduler_tls_key:  ((app_scheduler_tls.private_key))
 
 instance_groups:
 - name: uaa
@@ -20,4 +22,17 @@ instance_groups:
 variables:
 - name: uaa_clients_app_scheduler_secret
   type: password
+# The scheduler serves its API with this certificate, so that the router can
+# reach it over TLS. The routers already trust this CA, which also signs the
+# certificate of the Cloud Controller's route.
+- name: app_scheduler_tls
+  type: certificate
+  update_mode: converge
+  options:
+    ca: service_cf_internal_ca
+    common_name: "scheduler.((system_domain))"
+    alternative_names:
+    - "scheduler.((system_domain))"
+    extended_key_usage:
+    - server_auth
 

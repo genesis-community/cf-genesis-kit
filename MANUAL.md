@@ -82,7 +82,7 @@ Using features is a way to configure the kit to suit the requirements of your sp
 - `small-footprint` - Use the minimal number of VMs and only 1 AZ to deploy CF.
 - `enable-service-discovery` - Enables bosh-dns support on Diego cells.
 - `app-autoscaler-integration` - Add a UAA client for the app autoscaler (must be deployed via [cf-app-autoscaler-genesis-kit](https://github.com/genesis-community/cf-app-autoscaler-genesis-kit)).
-- `app-scheduler-integration` - Add a UAA client for the app scheduler.
+- `app-scheduler-integration` - Add a UAA client for the app scheduler, and a certificate that lets the router reach the scheduler over TLS (must be deployed via [scheduler-genesis-kit](https://github.com/genesis-community/scheduler-genesis-kit)).
 - `prometheus-integration` - Configure CF to export to Prometheus (must be deployed via [prometheus-genesis-kit](https://github.com/genesis-community/prometheus-genesis-kit)).
 - `bare` - Deploy _only_ the cf-deployment files without Genesis packaged best-practices applied.
 - `migrated-v1-env` - Fix the database names after having migrated from v1 kit.
