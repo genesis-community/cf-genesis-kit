@@ -146,6 +146,7 @@ Upgrading from a kit built on cf-deployment v60 or earlier moves the default sta
 - `nfs-ldap` - Use LDAP to access NFS volume services (requires `nfs-volume-services` feature)
 - `nfs-ldap-tls` - Use LDAP over TLS to access NFS volume services, which implies `nfs-ldap` (requires `nfs-volume-services` feature)
 - `smb-volume-services` - Enable SMB volume service broker capabilities
+- `juicefs-volume-services` - Put the JuiceFS volume driver on the Diego cells, so that apps can bind volumes from a JuiceFS environment
 
 In an OCFP environment, `nfs-volume-services` on its own deploys the NFS broker and the Diego cell driver with no LDAP settings at all. When we add `nfs-ldap` or `nfs-ldap-tls`, the kit reads the LDAP connection from the `nfs/ldap` secret under the environment's Vault path, and that secret must hold the `user`, `pass`, `host`, `port`, `proto`, `fqdn`, and `ca` keys.
 
@@ -155,13 +156,27 @@ Earlier releases turned LDAP on for every OCFP environment that enabled `nfs-vol
 
 Earlier releases also generated the `nfs-ldap-ca-cert` CA for an OCFP environment with `nfs-ldap-tls`, even though no cell trusted it. The kit no longer declares that variable, and BOSH does not delete credentials on its own, so the old CA stays in CredHub after the upgrade. Nothing reads it, and we can delete it once the new kit has deployed.
 
+The `juicefs-volume-services` feature needs a JuiceFS environment on the same BOSH director that runs the juicefs kit's `cf-volume-service` feature. The JuiceFS deploy uploads the `juicefs-ocfp` release, and its exodus data gives this kit the release version and the link that the driver mounts through. The driver lands on the `diego-cell` group and on every isolation segment.
+
+We deploy in this order. First we deploy CF without the feature, because the JuiceFS environment reads the exodus data of CF. Then we deploy the JuiceFS environment, which registers its broker. Last we add the feature to CF and deploy again, which restarts every cell. After that, `genesis <juicefs-env> do acceptance` checks a bound volume from end to end.
+
+These params adjust the feature.
+
+| Param | Default | Purpose |
+|-------|---------|---------|
+| `juicefs_deployment_env` | This environment's name | The JuiceFS environment |
+| `juicefs_deployment_type` | `juicefs` | The deployment type of the JuiceFS environment |
+| `juicefs_release_version` | The version in the JuiceFS exodus data | The version of the `juicefs-ocfp` release |
+| `juicefs_driver_port` | `7593` | The port that the driver listens on in each cell |
+| `juicefs_cell_instance_groups` | None | A list of extra cell groups, such as `diego-cell-b`, that take the driver as well |
+
 ### Windows Support Options
 
 - `windows-diego-cells` - Adds Windows Diego cell functionality.
 
 ### Multi-Tenant Options
 
-- `isolation-segments` - Enables usage of [isolation segments](https://docs.cloudfoundry.org/adminguide/routing-is.html#overview) using minimal configuration. Supports the nfs-volume-services, nfs-ldap, nfs-ldap-tls, and smb-volume-services features.
+- `isolation-segments` - Enables usage of [isolation segments](https://docs.cloudfoundry.org/adminguide/routing-is.html#overview) using minimal configuration. Supports the nfs-volume-services, nfs-ldap, nfs-ldap-tls, smb-volume-services, and juicefs-volume-services features.
 
 Upgrading from an earlier release changes the segment cells in two ways, and each one brings them in line with the main Diego cells. Outside OCFP, segment cells under `nfs-ldap` now trust the `ldap_server_ssl` CA, so their NFS drivers move to TLS on the next deploy. Under OCFP, segment cells now receive the trusted CAs themselves, where earlier releases handed them the unevaluated Vault lookup as text. Two combinations that used to fail the manifest merge now deploy. These are OCFP segments with no trusted CA, and non-OCFP segments with `nfs-ldap-tls`.
 
